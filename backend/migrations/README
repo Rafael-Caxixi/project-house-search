@@ -1,0 +1,1 @@
+Migration scripts are managed by Alembic. Run `alembic upgrade head` from the repository root after configuring `.env`.
