@@ -1,4 +1,5 @@
-import enum, uuid
+import enum
+import uuid
 from datetime import datetime
 from decimal import Decimal
 from sqlalchemy import Boolean, DateTime, Enum, Integer, Numeric, String, Text, func
