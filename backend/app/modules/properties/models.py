@@ -13,7 +13,7 @@ class Property(Base):
  id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
  title: Mapped[str] = mapped_column(String(160), nullable=False, index=True)
  description: Mapped[str] = mapped_column(Text, nullable=False)
- listing_type: Mapped[ListingType] = mapped_column(Enum(ListingType, name="listing_type"), nullable=False)
+ listing_type: Mapped[ListingType] = mapped_column(Enum(ListingType, name="listing_type", values_callable=lambda enum_type: [item.value for item in enum_type]), nullable=False)
  property_type: Mapped[str] = mapped_column(String(40), nullable=False, default="apartment")
  price_brl: Mapped[Decimal] = mapped_column(Numeric(14,2), nullable=False)
  state: Mapped[str] = mapped_column(String(2), nullable=False, index=True)
