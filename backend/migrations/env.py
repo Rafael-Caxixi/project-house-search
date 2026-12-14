@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 from backend.app.core.config import settings
 from backend.app.modules.properties.models import Base
 from backend.app.modules.auth.models import Company, CompanyMembership, User, UserSession  # noqa: F401
+from backend.app.modules.favorites.models import Favorite  # noqa: F401
 
 config = context.config
 config.set_main_option("sqlalchemy.url", settings.database_url)
