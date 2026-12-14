@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, BedDouble, Building2, Heart, MapPin, Search, Sparkles, X } from 'lucide-react'
 import {
-  formatPrice, getCurrentUser, loginAccount, logoutAccount, registerAccount, searchProperties,
+  addFavorite, formatPrice, getCurrentUser, getFavorites, loginAccount, logoutAccount, registerAccount, removeFavorite, searchProperties,
   type AuthPayload, type SearchFilters,
 } from './lib/api'
 
@@ -15,7 +15,7 @@ const examples = [
 
 export default function App() {
   const [filters, setFilters] = useState(initial)
-  const [saved, setSaved] = useState<string[]>([])
+  const [favoriteError, setFavoriteError] = useState('')
   const [authMode, setAuthMode] = useState<'login' | 'register' | null>(null)
   const [accountType, setAccountType] = useState<'individual' | 'company'>('individual')
   const [authForm, setAuthForm] = useState({ full_name: '', email: '', password: '', company_name: '' })
@@ -29,6 +29,12 @@ export default function App() {
   const { data: user, refetch: refetchUser } = useQuery({
     queryKey: ['auth', 'me'],
     queryFn: getCurrentUser,
+    retry: false,
+  })
+  const { data: favoriteIds = [], refetch: refetchFavorites } = useQuery({
+    queryKey: ['favorites', user?.id],
+    queryFn: getFavorites,
+    enabled: Boolean(user),
     retry: false,
   })
   const homes = isError ? examples : (data ?? [])
@@ -58,6 +64,21 @@ export default function App() {
       setAuthError(error instanceof Error ? error.message : 'Something went wrong')
     } finally {
       setAuthBusy(false)
+    }
+  }
+
+  async function toggleFavorite(propertyId: string) {
+    if (!user) {
+      setAuthMode('register')
+      return
+    }
+    setFavoriteError('')
+    try {
+      if (favoriteIds.includes(propertyId)) await removeFavorite(propertyId)
+      else await addFavorite(propertyId)
+      await refetchFavorites()
+    } catch (error) {
+      setFavoriteError(error instanceof Error ? error.message : 'Unable to update saved properties')
     }
   }
 
@@ -105,6 +126,7 @@ export default function App() {
 
       <section className="listings">
         <div className="section-heading"><div><span className="eyebrow">CURATED FOR YOU</span><h2>Places worth a closer look</h2><p>Explore homes that feel like they could be yours.</p></div><a href="#explore">View all homes <ArrowRight size={15} /></a></div>
+        {favoriteError && <p className="notice" role="alert">{favoriteError}</p>}
         {isLoading && <p className="notice">Finding homes for you…</p>}
         {isError && <p className="notice">The property service is unavailable. Showing illustrative preview homes.</p>}
         <div className="grid">
@@ -112,7 +134,7 @@ export default function App() {
             <article className="card" key={home.id}>
               <div className="photo" style={{ backgroundImage: `url(${home.image_url || examples[0].image_url})` }}>
                 <span>{home.listing_type === 'rent' ? 'FOR RENT' : 'FOR SALE'}</span>
-                <button aria-label="Save property" className={saved.includes(home.id) ? 'saved' : ''} onClick={() => setSaved(old => old.includes(home.id) ? old.filter(id => id !== home.id) : [...old, home.id])}><Heart size={18} fill={saved.includes(home.id) ? 'currentColor' : 'none'} /></button>
+                <button aria-label="Save property" className={favoriteIds.includes(home.id) ? 'saved' : ''} onClick={() => void toggleFavorite(home.id)}><Heart size={18} fill={favoriteIds.includes(home.id) ? 'currentColor' : 'none'} /></button>
               </div>
               <div className="details">
                 <strong>{formatPrice(home.price_brl, home.listing_type)}</strong>
