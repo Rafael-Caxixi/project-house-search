@@ -47,12 +47,28 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
   if (!response.ok) throw new Error('Unable to check the current session')
   return response.json() as Promise<AuthUser>
 }
+function csrfHeader(): Record<string, string> {
+  const token = document.cookie.split('; ').find(item => item.startsWith('morada_csrf='))?.split('=').slice(1).join('=')
+  return { 'X-CSRF-Token': decodeURIComponent(token ?? '') }
+}
+export async function getFavorites(): Promise<string[]> {
+  const response = await fetch(`${API_URL}/favorites`, { credentials: 'include' })
+  if (!response.ok) throw new Error('Unable to load saved properties')
+  return response.json() as Promise<string[]>
+}
+export async function addFavorite(propertyId: string): Promise<void> {
+  const response = await fetch(`${API_URL}/favorites/${propertyId}`, { method: 'POST', credentials: 'include', headers: csrfHeader() })
+  if (!response.ok) throw new Error('Unable to save this property')
+}
+export async function removeFavorite(propertyId: string): Promise<void> {
+  const response = await fetch(`${API_URL}/favorites/${propertyId}`, { method: 'DELETE', credentials: 'include', headers: csrfHeader() })
+  if (!response.ok) throw new Error('Unable to remove this property')
+}
 export async function logoutAccount(): Promise<void> {
-  const csrf = document.cookie.split('; ').find(item => item.startsWith('morada_csrf='))?.split('=').slice(1).join('=')
   const response = await fetch(`${API_URL}/auth/logout`, {
     method: 'POST',
     credentials: 'include',
-    headers: { 'X-CSRF-Token': decodeURIComponent(csrf ?? '') },
+    headers: csrfHeader(),
   })
   if (!response.ok) throw new Error('Unable to sign out')
 }
