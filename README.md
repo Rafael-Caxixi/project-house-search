@@ -29,6 +29,16 @@ docker compose up --build
 - API health: http://localhost:8000/health/live
 - OpenAPI docs: http://localhost:8000/docs (development only)
 
+## API flows available
+- `POST /api/v1/auth/register`: creates an individual account or an active company account automatically.
+- `POST /api/v1/auth/login`, `GET /api/v1/auth/me`, `POST /api/v1/auth/logout`: session-cookie authentication.
+- `POST /api/v1/properties`: authenticated company listing submission; submissions enter moderation as pending and unpublished.
+- `GET /api/v1/properties/mine`: list the authenticated company's own listings.
+- `GET /api/v1/properties/moderation/pending`: administrator moderation queue.
+- `PATCH /api/v1/properties/{property_id}/moderation`: administrator approves or rejects a listing.
+
+State-changing authenticated requests require the `morada_csrf` cookie value in the `X-CSRF-Token` header. Production deployments must set `SESSION_COOKIE_SECURE=true` and use HTTPS. Administrator access is provisioned through trusted operational access; public registration never grants administrator privileges.
+
 Apply migrations:
 ```bash
 docker compose exec api alembic upgrade head
@@ -40,6 +50,6 @@ docker compose exec api pytest
 ```
 
 ## Delivery status
-The initial repository foundation and property-search slice are in place. Property moderation states and full-address fields are being introduced in this increment. Authentication, company registration workflows, tenant isolation/RLS, favorites persistence, media storage, administrator review endpoints and production security hardening remain subsequent implementation steps.
+The initial repository foundation, property search, account registration, automatic company onboarding, session authentication, company-scoped listing management and administrative listing moderation are implemented as an initial development slice. MFA, password recovery, email verification, tenant RLS, persistent favorites, media storage, rate limiting, audit events and production security hardening remain outstanding.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) and [SECURITY.md](SECURITY.md).
