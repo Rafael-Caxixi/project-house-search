@@ -24,6 +24,10 @@ class PropertyCreate(BaseModel):
     original_listing_url: AnyHttpUrl
     image_url: AnyHttpUrl | None = None
 
+class ModerationUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    status: Literal["approved", "rejected"]
+
 class PropertyRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: UUID
