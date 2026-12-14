@@ -1,19 +1,20 @@
-# House Search
+# Morada
 
-A Brazilian real-estate discovery platform for property listings from independent real-estate companies.
+A Brazilian real-estate discovery platform connecting property seekers with real-estate companies.
 
-## Product scope
-- Search properties for sale and rent without an account.
-- Browse property details, photos, location and original agency listing.
-- Company workspaces for managing listings.
-- Registered users can save favorite properties.
-- Administrative workspace for platform operations.
+## Product rules
+- Visitors can search sale and rental listings without an account.
+- Individual users can register and save favorites.
+- Real-estate company registration is automatic; company workspaces are available after account creation.
+- Property listings require administrative review before public publication.
+- Public property pages display the complete address, as selected for the MVP.
 - Brazilian market defaults: Portuguese-facing product, BRL currency, states, cities and neighborhoods.
+- Monetization is intentionally deferred until the business model is validated.
 
 ## Technology
-- Frontend: React 19, TypeScript, Vite, Tailwind CSS, shadcn/ui-compatible primitives, TanStack Router/Query, React Hook Form and Zod.
+- Frontend: React 19, TypeScript, Vite, TanStack Query.
 - Backend: Python 3.12+, FastAPI, Pydantic v2, SQLAlchemy 2 async, Alembic.
-- Data and infrastructure: PostgreSQL 16+, Redis 7, Celery, S3-compatible object storage, Docker Compose and Nginx.
+- Data and infrastructure: PostgreSQL 16+, Docker Compose.
 
 ## Quick start
 Requirements: Docker and Docker Compose.
@@ -38,7 +39,7 @@ Run backend tests:
 docker compose exec api pytest
 ```
 
-## Project status
-This repository is being delivered incrementally. The initial foundation includes a property-search vertical slice and development infrastructure. Production authentication, MFA, tenant RLS policies, malware scanning, external object storage, payment processing and production deployment hardening must be configured and verified before launch.
+## Delivery status
+The initial repository foundation and property-search slice are in place. Property moderation states and full-address fields are being introduced in this increment. Authentication, company registration workflows, tenant isolation/RLS, favorites persistence, media storage, administrator review endpoints and production security hardening remain subsequent implementation steps.
 
-See [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md), and [docs/adr/0001-modular-monolith.md](docs/adr/0001-modular-monolith.md).
+See [ARCHITECTURE.md](ARCHITECTURE.md) and [SECURITY.md](SECURITY.md).
