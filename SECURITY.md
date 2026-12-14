@@ -6,6 +6,10 @@
 - SQLAlchemy parameter binding and explicit response schema.
 - Bounded pagination and explicit CORS origins.
 - Public property search returns only records marked both published and administratively approved.
+- Argon2id password hashing and opaque, hashed server-side session tokens.
+- Automatic company account creation with owner membership.
+- HttpOnly session cookie, SameSite=Lax, configurable Secure flag, CSRF double-submit checks on state-changing authenticated routes.
+- Company listing queries are scoped by the authenticated user's company ID; administrators alone can review and publish listings.
 - New property submissions default to pending moderation and unpublished.
 - Company write endpoints remain disabled until authentication and tenant authorization are available.
 
