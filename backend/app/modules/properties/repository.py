@@ -48,3 +48,26 @@ class PropertyRepository:
         await self.session.commit()
         await self.session.refresh(item)
         return item
+
+    async def list_by_company(self, company_id, *, offset: int, limit: int) -> list[Property]:
+        result = await self.session.scalars(
+            select(Property)
+            .where(Property.company_id == company_id)
+            .order_by(Property.created_at.desc(), Property.id)
+            .offset(offset)
+            .limit(limit)
+        )
+        return list(result.all())
+
+    async def list_pending(self, *, offset: int, limit: int) -> list[Property]:
+        result = await self.session.scalars(
+            select(Property)
+            .where(
+                Property.moderation_status == ModerationStatus.PENDING,
+                Property.is_published.is_(False),
+            )
+            .order_by(Property.created_at.asc(), Property.id)
+            .offset(offset)
+            .limit(limit)
+        )
+        return list(result.all())
