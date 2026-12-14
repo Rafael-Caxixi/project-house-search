@@ -36,6 +36,9 @@ docker compose up --build
 - `GET /api/v1/properties/mine`: list the authenticated company's own listings.
 - `GET /api/v1/properties/moderation/pending`: administrator moderation queue.
 - `PATCH /api/v1/properties/{property_id}/moderation`: administrator approves or rejects a listing.
+- `GET /api/v1/favorites`, `POST /api/v1/favorites/{property_id}`, `DELETE /api/v1/favorites/{property_id}`: persistent favorites for signed-in users.
+
+Company submissions must include street, street number and postal code; public listing responses show the complete address.
 
 State-changing authenticated requests require the `morada_csrf` cookie value in the `X-CSRF-Token` header. Production deployments must set `SESSION_COOKIE_SECURE=true` and use HTTPS. Administrator access is provisioned through trusted operational access; public registration never grants administrator privileges.
 
