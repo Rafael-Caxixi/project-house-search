@@ -29,6 +29,26 @@ async def search_properties(
         min_price=min_price, max_price=max_price, bedrooms=bedrooms, offset=offset, limit=limit,
     )
 
+@router.get("/mine", response_model=list[PropertyRead])
+async def list_my_company_properties(
+    offset: int = Query(default=0, ge=0),
+    limit: int = Query(default=20, ge=1, le=100),
+    user: User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+):
+    if user.account_type != "company" or user.company_id is None:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="A company account is required")
+    return await PropertyRepository(session).list_by_company(user.company_id, offset=offset, limit=limit)
+
+@router.get("/moderation/pending", response_model=list[PropertyRead])
+async def list_pending_properties(
+    offset: int = Query(default=0, ge=0),
+    limit: int = Query(default=20, ge=1, le=100),
+    admin: User = Depends(require_admin),
+    session: AsyncSession = Depends(get_session),
+):
+    return await PropertyRepository(session).list_pending(offset=offset, limit=limit)
+
 @router.post("", response_model=PropertyRead, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_csrf)])
 async def create_property(
     payload: PropertyCreate,
