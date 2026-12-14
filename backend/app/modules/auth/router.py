@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -29,7 +30,7 @@ def user_payload(user: User) -> dict:
         "is_admin": user.is_admin,
     }
 
-async def issue_session(user: User, session: AsyncSession, response: Response) -> None:
+async def create_login_session(user: User, session: AsyncSession, response: Response) -> None:
     raw_token = create_session_token()
     csrf_token = create_csrf_token()
     session.add(UserSession(
@@ -45,21 +46,24 @@ async def register(payload: RegisterRequest, response: Response, session: AsyncS
     existing = await session.scalar(select(User.id).where(User.email == email))
     if existing:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="An account with this email already exists")
-    company = None
-    if payload.account_type == "company":
-        company = Company(name=payload.company_name or "", status="active")
-        session.add(company)
-        await session.flush()
-    user = User(
-        full_name=payload.full_name.strip(), email=email, password_hash=hash_password(payload.password),
-        account_type=payload.account_type, company_id=company.id if company else None,
-    )
-    session.add(user)
-    await session.flush()
-    if company:
-        session.add(CompanyMembership(company_id=company.id, user_id=user.id, role="owner"))
+
     try:
-        await issue_session(user, session, response)
+        company = None
+        if payload.account_type == "company":
+            company = Company(name=payload.company_name or "", status="active")
+            session.add(company)
+            await session.flush()
+
+        password_hash = await run_in_threadpool(hash_password, payload.password)
+        user = User(
+            full_name=payload.full_name.strip(), email=email, password_hash=password_hash,
+            account_type=payload.account_type, company_id=company.id if company else None,
+        )
+        session.add(user)
+        await session.flush()
+        if company:
+            session.add(CompanyMembership(company_id=company.id, user_id=user.id, role="owner"))
+        await create_login_session(user, session, response)
     except IntegrityError:
         await session.rollback()
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="An account with this email already exists")
@@ -69,9 +73,12 @@ async def register(payload: RegisterRequest, response: Response, session: AsyncS
 async def login(payload: LoginRequest, response: Response, session: AsyncSession = Depends(get_session)):
     email = str(payload.email).lower()
     user = await session.scalar(select(User).where(User.email == email))
-    if user is None or not verify_password(user.password_hash, payload.password):
+    valid = False
+    if user is not None:
+        valid = await run_in_threadpool(verify_password, user.password_hash, payload.password)
+    if not valid or user is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
-    await issue_session(user, session, response)
+    await create_login_session(user, session, response)
     return user_payload(user)
 
 @router.get("/me")
