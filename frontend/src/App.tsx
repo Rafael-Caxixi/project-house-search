@@ -11,7 +11,7 @@ const examples = [
 export default function App() {
  const [filters,setFilters] = useState(initial); const [saved,setSaved] = useState<string[]>([])
  const {data,isLoading,isError} = useQuery({queryKey:['properties',filters],queryFn:()=>searchProperties(filters)})
- const homes = data?.length ? data : examples
+ const homes = isError ? examples : (data ?? [])
  const update = (key:keyof SearchFilters,value:string) => setFilters(old=>({...old,[key]:value}))
  return <main><header className="topbar"><a className="brand" href="#"><span className="brand-mark"><Building2 size={18}/></span> morada<span className="brand-dot">.</span></a><nav><a href="#explore">Explore homes</a><a href="#how">How it works</a></nav><button className="login-button">Sign in</button></header>
  <section className="hero"><div className="hero-copy"><span className="eyebrow"><Sparkles size={14}/> A BETTER WAY TO FIND HOME</span><h1>Find a place<br/>to <em>belong.</em></h1><p>Thoughtful spaces, trusted listings, and a simpler way to find your next chapter.</p></div><div className="hero-art" aria-hidden="true"><div className="sun"/><div className="window"><i/><i/><i/><i/></div><div className="plant">✳</div></div></section>
