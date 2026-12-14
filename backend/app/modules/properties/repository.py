@@ -42,8 +42,8 @@ class PropertyRepository:
         )
         return list(result.all())
 
-    async def create(self, values: dict) -> Property:
-        item = Property(**values, moderation_status=ModerationStatus.PENDING, is_published=False)
+    async def create(self, values: dict, company_id) -> Property:
+        item = Property(**values, company_id=company_id, moderation_status=ModerationStatus.PENDING, is_published=False)
         self.session.add(item)
         await self.session.commit()
         await self.session.refresh(item)
