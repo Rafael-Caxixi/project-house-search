@@ -31,11 +31,14 @@ async def create_admin() -> None:
         await session.commit()
     print("Administrator account created.")
 
-def main() -> None:
+async def run() -> None:
     try:
-        asyncio.run(create_admin())
+        await create_admin()
     finally:
-        asyncio.run(engine.dispose())
+        await engine.dispose()
+
+def main() -> None:
+    asyncio.run(run())
 
 if __name__ == "__main__":
     main()
