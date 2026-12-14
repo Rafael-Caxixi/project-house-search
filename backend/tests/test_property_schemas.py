@@ -34,3 +34,9 @@ def test_property_payload_rejects_unknown_fields() -> None:
     values["company_id"] = "attacker-controlled"
     with pytest.raises(ValidationError):
         PropertyCreate.model_validate(values)
+
+def test_property_payload_requires_complete_public_address() -> None:
+    values = valid_property_payload()
+    values.pop("street_number")
+    with pytest.raises(ValidationError):
+        PropertyCreate.model_validate(values)
