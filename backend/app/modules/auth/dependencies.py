@@ -1,4 +1,5 @@
 import secrets
+from datetime import datetime, timezone
 from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -17,7 +18,7 @@ async def get_current_user(
         select(UserSession).where(
             UserSession.token_hash == hash_session_token(token),
             UserSession.revoked_at.is_(None),
-            UserSession.expires_at > __import__("datetime").datetime.now(__import__("datetime").timezone.utc),
+            UserSession.expires_at > datetime.now(timezone.utc),
         )
     )
     if session_record is None:
