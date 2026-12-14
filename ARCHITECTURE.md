@@ -12,6 +12,9 @@ Company self-registration is automatic. Property submissions enter the pending m
 ## Data
 PostgreSQL is the system of record. Public resource identifiers use UUIDs. Prices use fixed-precision decimals in BRL. Search is paginated with a hard maximum page size. SQLAlchemy expressions bind user values.
 
+## Grouping homes
+Each listing stores a `match_key` built from purpose, type, postal code, number and unit. Listings sharing a key are offers for one home; a doubtful address has no key and stands alone. Public search, totals and pagination count homes, not listings.
+
 ## Tenant isolation
 All company-owned operations must be scoped to authenticated company membership. PostgreSQL RLS is required before company features go live. Company write endpoints remain disabled until authentication, authorization and tenant scoping are implemented.
 

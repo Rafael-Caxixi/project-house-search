@@ -1,0 +1,87 @@
+:root {
+  --ground: #F5F6F7;
+  --surface: #FFFFFF;
+  --ink: #17212E;
+  --ink-soft: #566171;
+  --line: #DDE1E6;
+  --action: #16324F;
+  --action-hover: #21476D;
+  /* Reserved for the lowest price. Nothing else uses it. */
+  --best: #B9472A;
+  --error: #8C1D18;
+  --radius: 10px;
+  --radius-small: 7px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+
+  color: var(--ink);
+  background: var(--ground);
+  font: 400 1rem/1.55 'Onest Variable', system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+h1, h2, h3, p, ul, ol, fieldset { margin: 0; padding: 0; border: 0; }
+ul, ol { list-style: none; }
+img { display: block; max-width: 100%; }
+h1, h2, h3 { font-weight: 600; line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
+h1 { font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem); }
+h2 { font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem); }
+h3 { font-size: 1.125rem; line-height: 1.3; letter-spacing: -.01em; }
+p { text-wrap: pretty; }
+a { color: var(--action); text-underline-offset: .2em; }
+button, input, select { font: inherit; color: inherit; }
+button, select, label { cursor: pointer; }
+button:disabled { cursor: wait; opacity: .65; }
+:focus-visible { outline: 3px solid #5B9BD5; outline-offset: 2px; }
+main:focus { outline: 0; }
+
+.wrap { width: min(100% - 2rem, 1180px); margin-inline: auto; }
+.page { padding-block: 2rem 5rem; }
+.section { padding-top: clamp(3.5rem, 7vw, 6rem); }
+.section-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 2rem; margin-bottom: 1.5rem; }
+.section-title p { color: var(--ink-soft); }
+.muted { color: var(--ink-soft); font-size: .875rem; }
+.best { color: var(--best); }
+.error { color: var(--error); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 1rem; top: -4rem; z-index: 20; padding: .75rem 1rem; background: var(--surface); border-radius: var(--radius-small); }
+.skip:focus { top: 1rem; }
+
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 44px; padding: .5rem 1.1rem; border: 1px solid var(--action); border-radius: var(--radius-small);
+  background: var(--action); color: #fff; font-weight: 550; line-height: 1.2; text-decoration: none; white-space: nowrap;
+  transition: background-color .15s, border-color .15s;
+}
+.button-large { min-height: 52px; padding-inline: 1.5rem; }
+.button-quiet { background: transparent; color: var(--action); border-color: #B5BEC9; }
+.button-light { background: #fff; color: var(--action); border-color: #fff; }
+@media (hover: hover) {
+  .button:hover { background: var(--action-hover); }
+  .button-quiet:hover { background: #E9EDF1; border-color: var(--action); }
+  .button-light:hover { background: #E4EBF2; }
+}
+
+.field { display: grid; gap: .25rem; }
+.field label { font-size: .875rem; font-weight: 550; }
+.field input, .field select {
+  width: 100%; min-height: 48px; padding: .5rem .8rem; border: 1px solid #99A3B0; border-radius: var(--radius-small);
+  background: var(--surface);
+}
+.field input::placeholder { color: #66717F; }
+
+.segmented { display: inline-flex; padding: 3px; background: #E7EAEE; border-radius: var(--radius); }
+.segmented label { position: relative; }
+.segmented input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.segmented span { display: grid; place-items: center; min-height: 40px; padding: 0 1.1rem; border-radius: var(--radius-small); color: var(--ink-soft); font-weight: 550; }
+.segmented input:checked + span { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px #17212e26; }
+.segmented input:focus-visible + span { outline: 3px solid #5B9BD5; outline-offset: 1px; }
+
+.notice { display: grid; justify-items: center; gap: 1rem; padding: 3rem 1.5rem; text-align: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+p.notice { display: block; }
+.grid + .notice, .notice + .grid { margin-top: 1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
