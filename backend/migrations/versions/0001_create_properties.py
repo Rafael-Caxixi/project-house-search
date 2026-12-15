@@ -6,7 +6,8 @@ down_revision = None
 branch_labels = None
 depends_on = None
 def upgrade() -> None:
-    listing_type = sa.Enum("sale", "rent", name="listing_type")
+    # create_type=False: the type is created once, explicitly, instead of again by create_table.
+    listing_type = postgresql.ENUM("sale", "rent", name="listing_type", create_type=False)
     listing_type.create(op.get_bind(), checkfirst=True)
     op.create_table("properties",
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True, nullable=False),

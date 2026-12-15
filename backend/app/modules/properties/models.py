@@ -2,8 +2,8 @@ import enum
 import uuid
 from datetime import datetime
 from decimal import Decimal
-from sqlalchemy import Boolean, DateTime, Enum, ForeignKey, Integer, Numeric, String, Text, func
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import Boolean, DateTime, Enum, ForeignKey, Integer, Numeric, String, Text, false, func
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 class Base(DeclarativeBase):
@@ -50,6 +50,21 @@ class Property(Base):
     area_sqm: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
     original_listing_url: Mapped[str] = mapped_column(String(2048), nullable=False)
     image_url: Mapped[str | None] = mapped_column(String(2048))
+    image_urls: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list, server_default="[]")
+    condo_fee_brl: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    iptu_yearly_brl: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    # Listings sharing a match_key are offers for the same home; NULL means it stands alone.
+    match_key: Mapped[str | None] = mapped_column(String(255), index=True)
+    keep_separate: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=false())
+    rejection_reason: Mapped[str | None] = mapped_column(Text)
     is_published: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+class PropertyClick(Base):
+    """A visitor leaving for the agency's own page. Holds no visitor data."""
+    __tablename__ = "property_clicks"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    property_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("properties.id", ondelete="SET NULL"), index=True)
+    company_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("companies.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
